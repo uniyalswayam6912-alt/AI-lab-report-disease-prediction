@@ -14,6 +14,11 @@ __pycache__/
 # Trained Models
 *.joblib
 *.pkl
+# Track trained models for the project
+!models/diabetes_model.pkl
+!models/diabetes_scaler.pkl
+!models/anemia_model.pkl
+!models/anemia_scaler.pkl
 
 # Environment Variables
 .env
