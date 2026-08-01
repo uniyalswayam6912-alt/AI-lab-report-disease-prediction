@@ -13,7 +13,7 @@ __pycache__/
 
 # Trained Models
 *.joblib
-*.pkl
+# *.pkl
 # Track trained models for the project
 !models/diabetes_model.pkl
 !models/diabetes_scaler.pkl
