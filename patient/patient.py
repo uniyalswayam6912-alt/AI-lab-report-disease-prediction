@@ -36,3 +36,4 @@ class Patient(BaseModel):
     smoke: bool | None = None
     alco: bool | None = None
     active: bool | None = None
+    bmi: float | None = None
