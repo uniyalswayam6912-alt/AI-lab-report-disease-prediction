@@ -8,7 +8,6 @@ from prediction.model_loader import (
 )
 
 def predict(patient: Patient):
-    pass
     X = get_diabetes_features(patient)
     X_scaled = DIABETES_SCALER.transform(X)
     prediction = DIABETES_MODEL.predict(X_scaled)
