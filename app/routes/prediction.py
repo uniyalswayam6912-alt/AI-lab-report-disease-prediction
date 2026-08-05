@@ -1,7 +1,7 @@
 from pathlib import Path
-from fastapi import APIRouter, UploadFile, File
 from ocr.reader import process_report
 import shutil
+from fastapi import APIRouter, UploadFile, File, HTTPException
 from patient.patient import Patient
 from patient.validator import validate_patient
 from questionnaire.questionnaire import (
@@ -12,9 +12,11 @@ from questionnaire.questionnaire import (
 from app.schemas.continue_request import ContinuePredictionRequest
 
 from patient.merger import merge_patient_data
-from patient.validator import validate_patient
 
 from prediction.predictor import predict_all
+from app.schemas.prediction_response import PredictionResponse
+from app.schemas.questionnaire_response import QuestionnaireResponse
+from app.schemas.validation_response import ValidationResponse
 
 router = APIRouter(
     prefix="/predict",
@@ -22,42 +24,65 @@ router = APIRouter(
 )
 
 UPLOAD_DIR = Path("temp_uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 
-@router.post("/")
+@router.post(
+    "/",
+    response_model=QuestionnaireResponse | PredictionResponse | ValidationResponse,
+)
 async def predict(file: UploadFile = File(...)):
 
     file_path = UPLOAD_DIR / file.filename
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    values = process_report(str(file_path))
 
-    patient = Patient(**values)
+    try:
 
-    errors = validate_patient(patient)
+        try:
+            values = process_report(str(file_path))
+        except Exception:
+            raise HTTPException(
+            status_code=400,
+            detail="Unable to process uploaded report."
+            )
+        
+        patient = Patient(**values)
 
-    if errors:
-        return {
-            "status": "validation_error",
-            "errors": errors,
-        }
+        errors = validate_patient(patient)
 
-    missing_questions = get_missing_questions(
-    patient,
-    REQUIRED_FIELDS,
-    )
+        if errors:
+            return ValidationResponse(
+                status="validation_error",
+                errors=errors,
+            )
 
-    if missing_questions:
-        return {
-            "status": "need_more_information",
-            "questions": missing_questions,
-            "report_data": patient.model_dump(),
-        }
+        missing_questions = get_missing_questions(
+            patient,
+            REQUIRED_FIELDS,
+        )
 
-    return patient.model_dump()
+        if missing_questions:
+            return QuestionnaireResponse(
+                status="need_more_information",
+                questions=missing_questions,
+                report_data=patient.model_dump(),
+            )
 
-@router.post("/continue")
+        return PredictionResponse(
+            status="success",
+            predictions=predict_all(patient),
+        )
+
+    finally:
+        if file_path.exists():
+            file_path.unlink()
+
+@router.post(
+    "/continue",
+    response_model=PredictionResponse | ValidationResponse,
+)
 async def continue_prediction(request: ContinuePredictionRequest):
 
     patient = merge_patient_data(
@@ -65,19 +90,23 @@ async def continue_prediction(request: ContinuePredictionRequest):
         request.user_answers,
     )
 
-    print(patient.model_dump())
-    
     errors = validate_patient(patient)
 
     if errors:
-        return {
-            "status": "validation_error",
-            "errors": errors,
-        }
+        return ValidationResponse(
+            status="validation_error",
+            errors=errors,
+        )
 
-    predictions = predict_all(patient)
+    try:
+        predictions = predict_all(patient)
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed."
+        )
 
-    return {
-        "status": "success",
-        "predictions": predictions,
-    }
+    return PredictionResponse(
+        status="success",
+        predictions=predictions,
+    )

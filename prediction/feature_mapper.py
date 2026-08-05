@@ -5,8 +5,6 @@ from patient.patient import Patient
 from prediction.encoders import (
     liver_gender_encoder,
     cardio_gender_encoder,
-    cholesterol_to_category,
-    glucose_to_category,
     bool_to_int,
 )
 
@@ -50,8 +48,8 @@ def get_cardio_features(patient: Patient) -> pd.DataFrame:
         "weight": patient.weight,
         "ap_hi": patient.systolic_bp,
         "ap_lo": patient.diastolic_bp,
-        "cholesterol": cholesterol_to_category(patient.cholesterol),
-        "gluc": glucose_to_category(patient.glucose),
+        "cholesterol": patient.cholesterol,
+        "gluc": patient.gluc,
         "smoke": bool_to_int(patient.smoke),
         "alco": bool_to_int(patient.alco),
         "active": bool_to_int(patient.active),

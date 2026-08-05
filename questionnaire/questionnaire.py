@@ -1,3 +1,4 @@
+from patient.patient import Patient
 QUESTIONS = {
     # ----- Diabetes ----------------
     "pregnancies": {
@@ -158,9 +159,9 @@ REQUIRED_FIELDS = (
     | LIVER_FIELDS
     | CARDIO_FIELDS
 )
+from typing import Any
 
-
-def get_missing_questions(patient, required_fields):
+def get_missing_questions(patient: Patient,required_fields: set[str],) -> list[dict[str, Any]]:
     missing_questions = []
 
     for field in required_fields:

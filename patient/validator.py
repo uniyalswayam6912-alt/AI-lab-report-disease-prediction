@@ -1,6 +1,6 @@
 from patient.patient import Patient
 
-def validate_patient(patient: Patient):
+def validate_patient(patient: Patient) -> list[str]:
     errors= []
 
     if patient.age is not None and patient.age <=0:
