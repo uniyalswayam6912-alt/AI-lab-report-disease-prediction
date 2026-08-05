@@ -49,11 +49,11 @@ QUESTIONS = {
     },
 
     # ----- Cardiovascular ----------------
-    "ap_hi": {
+    "systolic_bp": {
         "question": "What is your systolic blood pressure (mmHg)?",
         "type": "number",
     },
-    "ap_lo": {
+    "diastolic_bp": {
         "question": "What is your diastolic blood pressure (mmHg)?",
         "type": "number",
     },
@@ -89,15 +89,15 @@ QUESTIONS = {
         "question": "What is your direct bilirubin (mg/dL)?",
         "type": "number",
     },
-    "alkaline_phosphotase": {
+    "alkaline_phosphatase": {
         "question": "What is your alkaline phosphotase (IU/L)?",
         "type": "number",
     },
-    "alamine_aminotransferase": {
+    "alt": {
         "question": "What is your ALT (SGPT) level (IU/L)?",
         "type": "number",
     },
-    "aspartate_aminotransferase": {
+    "ast": {
         "question": "What is your AST (SGOT) level (IU/L)?",
         "type": "number",
     },
@@ -109,7 +109,7 @@ QUESTIONS = {
         "question": "What is your albumin level (g/dL)?",
         "type": "number",
     },
-    "albumin_and_globulin_ratio": {
+    "albumin_globulin_ratio": {
         "question": "What is your albumin/globulin ratio?",
         "type": "number",
     },
@@ -131,12 +131,12 @@ LIVER_FIELDS = {
     "gender",
     "total_bilirubin",
     "direct_bilirubin",
-    "alkaline_phosphotase",
-    "alamine_aminotransferase",
-    "aspartate_aminotransferase",
+    "alkaline_phosphatase",
+    "alt",
+    "ast",
     "total_proteins",
     "albumin",
-    "albumin_and_globulin_ratio",
+    "albumin_globulin_ratio",
 }
 
 CARDIO_FIELDS = {
@@ -144,8 +144,8 @@ CARDIO_FIELDS = {
     "gender",
     "height",
     "weight",
-    "ap_hi",
-    "ap_lo",
+    "systolic_bp",
+    "diastolic_bp",
     "cholesterol",
     "gluc",
     "smoke",
