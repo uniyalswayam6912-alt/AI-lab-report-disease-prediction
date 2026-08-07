@@ -1,10 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
 import { continuePrediction } from "../services/api";
 import QuestionForm from "../components/questionnaire/QuestionForm";
 import LoadingSpinner from "../components/common/LoadingSpinner";
 import ErrorAlert from "../components/common/ErrorAlert";
+
+export function deriveGlucoseCategory(glucoseValue) {
+  if (glucoseValue === undefined || glucoseValue === null || glucoseValue === "") {
+    return null;
+  }
+  const val = Number(glucoseValue);
+  if (isNaN(val)) return null;
+  if (val < 100) return 1;
+  if (val <= 125) return 2;
+  return 3;
+}
 
 function Questionnaire() {
   const navigate = useNavigate();
@@ -19,12 +30,34 @@ function Questionnaire() {
     if (errors.length > 0) setErrors([]);
   };
 
+  const hasReportGlucose = reportData?.glucose !== undefined && reportData?.glucose !== null && reportData?.glucose !== "";
+  const hasUserGlucose = answers.glucose !== undefined && answers.glucose !== null && answers.glucose !== "";
+  const isGlucoseAsked = (questions || []).some((q) => q.field === "glucose");
+
+  const shouldHideGlucQuestion = hasReportGlucose || hasUserGlucose || isGlucoseAsked;
+
+  const displayedQuestions = (questions || []).filter((q) => {
+    if (q.field === "gluc" && shouldHideGlucQuestion) {
+      return false;
+    }
+    return true;
+  });
+
   const handleSubmit = async () => {
     setIsLoading(true);
     setErrors([]);
 
+    const finalAnswers = { ...answers };
+    const effectiveGlucose = answers.glucose ?? reportData?.glucose;
+    if (effectiveGlucose !== undefined && effectiveGlucose !== null && effectiveGlucose !== "") {
+      const derivedGluc = deriveGlucoseCategory(effectiveGlucose);
+      if (derivedGluc !== null) {
+        finalAnswers.gluc = derivedGluc;
+      }
+    }
+
     try {
-      const result = await continuePrediction(reportData, answers);
+      const result = await continuePrediction(reportData, finalAnswers);
 
       switch (result.status) {
         case "success":
@@ -46,6 +79,12 @@ function Questionnaire() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (questions && questions.length > 0 && displayedQuestions.length === 0 && !isLoading) {
+      handleSubmit();
+    }
+  }, [questions, displayedQuestions.length]);
 
   /* ── Empty-context guard ────────────────────────────── */
   if (!questions || questions.length === 0) {
@@ -74,12 +113,14 @@ function Questionnaire() {
   }
 
   /* ── Progress ───────────────────────────────────────── */
-  const answeredCount = questions.filter((q) => {
+  const answeredCount = displayedQuestions.filter((q) => {
     const val = answers[q.field];
     return val !== undefined && val !== "";
   }).length;
 
-  const progressPct = Math.round((answeredCount / questions.length) * 100);
+  const progressPct = displayedQuestions.length > 0
+    ? Math.round((answeredCount / displayedQuestions.length) * 100)
+    : 100;
 
   /* ── Main page ──────────────────────────────────────── */
   return (
@@ -101,7 +142,7 @@ function Questionnaire() {
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="font-medium text-slate-700">Progress</span>
           <span className="text-slate-500">
-            {answeredCount} of {questions.length} answered
+            {answeredCount} of {displayedQuestions.length} answered
           </span>
         </div>
         <div
@@ -122,7 +163,7 @@ function Questionnaire() {
       {/* Form card */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <QuestionForm
-          questions={questions}
+          questions={displayedQuestions}
           answers={answers}
           onChange={handleChange}
         />

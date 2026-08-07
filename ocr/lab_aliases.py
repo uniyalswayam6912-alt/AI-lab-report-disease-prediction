@@ -1,8 +1,13 @@
 LAB_ALIASES = {
     "glucose": [
         "Glucose (Fasting)",
+        "Fasting Glucose",
         "Fasting Blood Sugar",
         "Blood Glucose",
+        "Serum Glucose",
+        "Plasma Glucose",
+        "Blood Sugar",
+        "Glucose",
         "FBS",
     ],
 

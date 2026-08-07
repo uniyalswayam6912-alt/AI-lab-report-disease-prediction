@@ -27,12 +27,40 @@ function getDiseaseIcon(diseaseName) {
   );
 }
 
+function getRiskInfo(percent) {
+  if (percent <= 30) {
+    return {
+      label: "Low Risk",
+      badgeClass: "bg-teal-100 text-teal-700",
+      iconBgClass: "bg-teal-50 text-teal-600",
+      textClass: "text-teal-600",
+      barClass: "bg-teal-500",
+    };
+  }
+  if (percent <= 70) {
+    return {
+      label: "Moderate Risk",
+      badgeClass: "bg-amber-100 text-amber-700",
+      iconBgClass: "bg-amber-50 text-amber-600",
+      textClass: "text-amber-600",
+      barClass: "bg-amber-500",
+    };
+  }
+  return {
+    label: "High Risk",
+    badgeClass: "bg-rose-100 text-rose-700",
+    iconBgClass: "bg-rose-50 text-rose-600",
+    textClass: "text-rose-600",
+    barClass: "bg-rose-500",
+  };
+}
+
 function PredictionCard({ result }) {
-  const { disease, prediction, probability } = result || {};
+  const { disease, probability } = result || {};
   const [animatedWidth, setAnimatedWidth] = useState(0);
 
   const percent = Math.round((probability || 0) * 100);
-  const isHighRisk = Boolean(prediction);
+  const risk = getRiskInfo(percent);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -47,9 +75,7 @@ function PredictionCard({ result }) {
         {/* Header: Icon + Disease name + Risk Badge */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              isHighRisk ? "bg-rose-50 text-rose-600" : "bg-teal-50 text-teal-600"
-            }`}>
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${risk.iconBgClass}`}>
               {getDiseaseIcon(disease)}
             </div>
             <h3 className="font-semibold text-slate-800 text-lg">
@@ -57,14 +83,8 @@ function PredictionCard({ result }) {
             </h3>
           </div>
 
-          <span
-            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold shrink-0 ${
-              isHighRisk
-                ? "bg-rose-100 text-rose-700"
-                : "bg-teal-100 text-teal-700"
-            }`}
-          >
-            {isHighRisk ? "High Risk" : "Low Risk"}
+          <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold shrink-0 ${risk.badgeClass}`}>
+            {risk.label}
           </span>
         </div>
 
@@ -74,9 +94,7 @@ function PredictionCard({ result }) {
             <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Risk Probability
             </span>
-            <span className={`text-2xl font-bold tracking-tight ${
-              isHighRisk ? "text-rose-600" : "text-teal-600"
-            }`}>
+            <span className={`text-2xl font-bold tracking-tight ${risk.textClass}`}>
               {percent}%
             </span>
           </div>
@@ -91,9 +109,7 @@ function PredictionCard({ result }) {
             aria-label={`${disease} risk probability`}
           >
             <div
-              className={`h-full rounded-full transition-all duration-700 ease-out ${
-                isHighRisk ? "bg-rose-500" : "bg-teal-500"
-              }`}
+              className={`h-full rounded-full transition-all duration-700 ease-out ${risk.barClass}`}
               style={{ width: `${animatedWidth}%` }}
             />
           </div>

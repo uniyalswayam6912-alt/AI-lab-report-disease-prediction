@@ -3,6 +3,25 @@ const inputClass =
 
 const labelClass = "mb-2 block text-sm font-medium text-slate-700";
 
+const OPTION_LABELS = {
+  cholesterol: {
+    1: "Normal",
+    2: "Borderline High",
+    3: "High",
+    "1": "Normal",
+    "2": "Borderline High",
+    "3": "High",
+  },
+  gluc: {
+    1: "Normal",
+    2: "Above Normal",
+    3: "Well Above Normal",
+    "1": "Normal",
+    "2": "Above Normal",
+    "3": "Well Above Normal",
+  },
+};
+
 function QuestionField({ question, value, onChange }) {
   switch (question.type) {
 
@@ -44,7 +63,7 @@ function QuestionField({ question, value, onChange }) {
             <option value="">Select…</option>
             {question.options?.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {OPTION_LABELS[question.field]?.[option] ?? option}
               </option>
             ))}
           </select>
